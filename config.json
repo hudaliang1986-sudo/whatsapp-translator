@@ -1,0 +1,9 @@
+{
+  "api_key": "",
+  "model": "gpt-3.5-turbo",
+  "target_lang": "英语",
+  "translator": "Google (MyMemory)",
+  "deepl_api_key": "",
+  "baidu_appid": "whatsapp",
+  "baidu_secret": "FGf8_d6l8kqo852cal848rmgg"
+}
