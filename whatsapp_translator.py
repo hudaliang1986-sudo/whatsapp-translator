@@ -3,19 +3,12 @@
 WhatsApp Translator Assistant
 多引擎翻译助手 - Google + DeepL + 智能回复
 
-版本: 1.0.0
-GitHub: https://github.com/你的用户名/whatsapp-translator
+Version: 1.0.1
+GitHub: https://github.com/hudaliang1986-sudo/whatsapp-translator
 """
 
-# 版本信息
-VERSION = "1.0.0"
-GITHUB_REPO = "hudaliang1986-sudo/whatsapp-translator"  # GitHub仓库
-
-import tkinter as tk
-"""
-WhatsApp Translator Assistant
-多引擎翻译助手 - Google + DeepL + 智能回复
-"""
+VERSION = "1.0.1"
+GITHUB_REPO = "hudaliang1986-sudo/whatsapp-translator"
 
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -27,44 +20,117 @@ import hashlib
 import random
 from pathlib import Path
 
-# 尝试导入OpenAI
 try:
     import openai
     OPENAI_AVAILABLE = True
 except ImportError:
     OPENAI_AVAILABLE = False
 
-
-# 支持的语言
-LANGUAGES = {
-    "英语": "en",
-    "中文": "zh-CN",
-    "日语": "ja",
-    "韩语": "ko",
-    "法语": "fr",
-    "德语": "de",
-    "西班牙语": "es",
-    "葡萄牙语": "pt",
-    "俄语": "ru",
-    "阿拉伯语": "ar"
+# 语言包
+LANG = {
+    "zh": {
+        "title": "WhatsApp 多引擎翻译助手",
+        "settings": "设置",
+        "target_lang": "目标语言:",
+        "engine": "翻译引擎:",
+        "read_clipboard": "读取剪贴板",
+        "input_text": "输入要翻译的内容:",
+        "context": "对话上下文 (可选):",
+        "translate": "翻译",
+        "clear": "清空",
+        "translation1": "翻译结果 1 (Google):",
+        "translation2": "翻译结果 2:",
+        "ai_reply": "智能优化回复:",
+        "copy": "复制",
+        "copy_reply": "复制回复",
+        "ready": "就绪 - 选择引擎后点击翻译",
+        "translating": "正在翻译...",
+        "complete": "翻译完成",
+        "not_configured": "未配置",
+        "configured": "已配置",
+        "need_api": "请在设置中配置API",
+        "openai_key": "OpenAI API Key (智能回复):",
+        "deepl_key": "DeepL API Key (可选，更精准):",
+        "baidu_key": "百度翻译 API (可选):",
+        "appid": "AppID:",
+        "secret": "Secret Key:",
+        "no_api": "- 不配置API: 使用免费翻译\n- 配置OpenAI: 启用智能回复\n- 配置DeepL: 更精准翻译\n- 配置百度: 百度翻译结果",
+        "get_api": "API申请地址:",
+        "save": "保存设置",
+        "saved": "设置已保存!",
+        "check_update": "有可用更新",
+        "current_ver": "当前版本",
+        "available": "可用",
+        "language": "界面语言:",
+        "chinese": "中文",
+        "english": "English"
+    },
+    "en": {
+        "title": "WhatsApp Multi-Engine Translator",
+        "settings": "Settings",
+        "target_lang": "Target Language:",
+        "engine": "Engine:",
+        "read_clipboard": "Read Clipboard",
+        "input_text": "Input text to translate:",
+        "context": "Context (optional):",
+        "translate": "Translate",
+        "clear": "Clear",
+        "translation1": "Translation 1 (Google):",
+        "translation2": "Translation 2:",
+        "ai_reply": "AI Reply Suggestion:",
+        "copy": "Copy",
+        "copy_reply": "Copy Reply",
+        "ready": "Ready - Select engine and click Translate",
+        "translating": "Translating...",
+        "complete": "Translation complete",
+        "not_configured": "Not Configured",
+        "configured": "Configured",
+        "need_api": "Configure API in Settings",
+        "openai_key": "OpenAI API Key (AI Reply):",
+        "deepl_key": "DeepL API Key (Optional):",
+        "baidu_key": "Baidu Translation API (Optional):",
+        "appid": "AppID:",
+        "secret": "Secret Key:",
+        "no_api": "- No API: Free translation\n- OpenAI: AI reply\n- DeepL: More accurate\n- Baidu: Baidu translation",
+        "get_api": "Get API:",
+        "save": "Save Settings",
+        "saved": "Settings saved!",
+        "check_update": "Update available",
+        "current_ver": "Current",
+        "language": "Language:",
+        "chinese": "中文",
+        "english": "English",
+        "available": "Available"
+    }
 }
 
-# 支持的翻译引擎
+LANGUAGES = {
+    "English": "en",
+    "Chinese": "zh-CN",
+    "Japanese": "ja",
+    "Korean": "ko",
+    "French": "fr",
+    "German": "de",
+    "Spanish": "es",
+    "Portuguese": "pt",
+    "Russian": "ru",
+    "Arabic": "ar"
+}
+
 TRANSLATORS = {
     "Google (MyMemory)": "google",
     "DeepL": "deepl",
-    "Google (官方)": "google_official"
+    "Google (Official)": "google_official"
 }
 
 
 class WhatsAppTranslator:
     def __init__(self, root):
         self.root = root
-        self.root.title("WhatsApp 多引擎翻译")
+        self.root.title(LANG["zh"]["title"])
         self.root.geometry("750x980")
-        self.root.resizable(True, True)
+        self.root.minsize(600, 700)
         
-        # 配色方案
         self.colors = {
             'bg': '#1E1E1E',
             'input_bg': '#2D2D2D',
@@ -78,15 +144,14 @@ class WhatsAppTranslator:
         }
         
         self.root.configure(bg=self.colors['bg'])
-        
-        # 加载配置
         self.config = self.load_config()
-        
-        # 设置UI
+        self.ui_lang = self.config.get("ui_language", "zh")
         self.setup_ui()
         
+    def t(self, key):
+        return LANG.get(self.ui_lang, LANG["zh"]).get(key, key)
+    
     def load_config(self):
-        """加载配置文件"""
         config_path = Path(__file__).parent / "config.json"
         if config_path.exists():
             with open(config_path, 'r', encoding='utf-8') as f:
@@ -94,36 +159,36 @@ class WhatsAppTranslator:
         return {
             "api_key": "", 
             "model": "gpt-3.5-turbo", 
-            "target_lang": "英语",
+            "target_lang": "English",
             "translator": "Google (MyMemory)",
-            "deepl_api_key": ""
+            "deepl_api_key": "",
+            "baidu_appid": "",
+            "baidu_secret": "",
+            "ui_language": "zh"
         }
     
     def save_config(self):
-        """保存配置文件"""
         config_path = Path(__file__).parent / "config.json"
         with open(config_path, 'w', encoding='utf-8') as f:
             json.dump(self.config, f, indent=2, ensure_ascii=False)
     
     def setup_ui(self):
-        """设置UI组件"""
-        # 标题
+        # Title
         title_frame = tk.Frame(self.root, bg=self.colors['bg'])
         title_frame.pack(fill=tk.X, padx=20, pady=(20, 10))
         
-        title_label = tk.Label(
+        self.title_label = tk.Label(
             title_frame,
-            text="WhatsApp 多引擎翻译助手",
+            text=self.t("title"),
             font=("Microsoft YaHei", 18, "bold"),
             bg=self.colors['bg'],
             fg=self.colors['whatsapp_green']
         )
-        title_label.pack(side=tk.LEFT)
+        self.title_label.pack(side=tk.LEFT)
         
-        # 设置按钮
-        settings_btn = tk.Button(
+        self.settings_btn = tk.Button(
             title_frame,
-            text="设置",
+            text=self.t("settings"),
             font=("Microsoft YaHei", 10),
             bg=self.colors['input_bg'],
             fg=self.colors['text'],
@@ -133,22 +198,21 @@ class WhatsAppTranslator:
             cursor="hand2",
             command=self.open_settings
         )
-        settings_btn.pack(side=tk.RIGHT)
+        self.settings_btn.pack(side=tk.RIGHT)
         
-        # 语言和翻译引擎选择
+        # Options
         options_frame = tk.Frame(self.root, bg=self.colors['bg'])
         options_frame.pack(fill=tk.X, padx=20, pady=(0, 10))
         
-        # 目标语言
         tk.Label(
             options_frame,
-            text="目标语言:",
+            text=self.t("target_lang"),
             font=("Microsoft YaHei", 11),
             bg=self.colors['bg'],
             fg=self.colors['text']
         ).pack(side=tk.LEFT)
         
-        self.lang_var = tk.StringVar(value=self.config.get("target_lang", "英语"))
+        self.lang_var = tk.StringVar(value=self.config.get("target_lang", "English"))
         self.lang_combo = ttk.Combobox(
             options_frame,
             textvariable=self.lang_var,
@@ -159,10 +223,9 @@ class WhatsAppTranslator:
         self.lang_combo.pack(side=tk.LEFT, padx=(5, 20))
         self.lang_combo.bind("<<ComboboxSelected>>", self.on_lang_change)
         
-        # 翻译引擎选择
         tk.Label(
             options_frame,
-            text="翻译引擎:",
+            text=self.t("engine"),
             font=("Microsoft YaHei", 11),
             bg=self.colors['bg'],
             fg=self.colors['text']
@@ -179,10 +242,9 @@ class WhatsAppTranslator:
         self.translator_combo.pack(side=tk.LEFT, padx=(5, 20))
         self.translator_combo.bind("<<ComboboxSelected>>", self.on_translator_change)
         
-        # 读取WhatsApp按钮
-        read_btn = tk.Button(
+        self.read_btn = tk.Button(
             options_frame,
-            text="读取对话",
+            text=self.t("read_clipboard"),
             font=("Microsoft YaHei", 10),
             bg=self.colors['whatsapp_dark'],
             fg=self.colors['text'],
@@ -192,22 +254,20 @@ class WhatsAppTranslator:
             cursor="hand2",
             command=self.read_from_clipboard
         )
-        read_btn.pack(side=tk.RIGHT)
+        self.read_btn.pack(side=tk.RIGHT)
         
-        # 输入区域
+        # Input
         input_frame = tk.Frame(self.root, bg=self.colors['bg'])
         input_frame.pack(fill=tk.X, padx=20, pady=10)
         
-        # 输入标签
         tk.Label(
             input_frame,
-            text="输入要翻译的内容:",
+            text=self.t("input_text"),
             font=("Microsoft YaHei", 11),
             bg=self.colors['bg'],
             fg=self.colors['text']
         ).pack(anchor=tk.W, pady=(0, 5))
         
-        # 中文输入框
         self.input_text = tk.Text(
             input_frame,
             height=5,
@@ -221,10 +281,9 @@ class WhatsAppTranslator:
         )
         self.input_text.pack(fill=tk.X, pady=(0, 10))
         
-        # 上下文输入
         tk.Label(
             input_frame,
-            text="对话上下文 (可选):",
+            text=self.t("context"),
             font=("Microsoft YaHei", 11),
             bg=self.colors['bg'],
             fg=self.colors['text']
@@ -242,14 +301,13 @@ class WhatsAppTranslator:
         )
         self.context_entry.pack(fill=tk.X, ipady=6)
         
-        # 按钮区
+        # Buttons
         btn_frame = tk.Frame(self.root, bg=self.colors['bg'])
         btn_frame.pack(fill=tk.X, padx=20, pady=15)
         
-        # 翻译按钮
-        translate_btn = tk.Button(
+        self.translate_btn = tk.Button(
             btn_frame,
-            text="翻译",
+            text=self.t("translate"),
             font=("Microsoft YaHei", 12, "bold"),
             bg=self.colors['whatsapp_green'],
             fg=self.colors['text'],
@@ -259,12 +317,11 @@ class WhatsAppTranslator:
             cursor="hand2",
             command=self.translate_all
         )
-        translate_btn.pack(side=tk.LEFT, padx=(0, 10))
+        self.translate_btn.pack(side=tk.LEFT, padx=(0, 10))
         
-        # 清空按钮
-        clear_btn = tk.Button(
+        self.clear_btn = tk.Button(
             btn_frame,
-            text="清空",
+            text=self.t("clear"),
             font=("Microsoft YaHei", 11),
             bg=self.colors['input_bg'],
             fg=self.colors['text_secondary'],
@@ -274,23 +331,21 @@ class WhatsAppTranslator:
             cursor="hand2",
             command=self.clear_all
         )
-        clear_btn.pack(side=tk.LEFT)
+        self.clear_btn.pack(side=tk.LEFT)
         
-        # 分隔线
         separator = ttk.Separator(self.root, orient='horizontal')
         separator.pack(fill=tk.X, padx=20, pady=10)
         
-        # 输出区域 - 翻译1 (Google)
+        # Output 1
         output1_frame = tk.Frame(self.root, bg=self.colors['bg'])
         output1_frame.pack(fill=tk.X, padx=20, pady=5)
         
-        # Google翻译标题 + 状态
         google_header = tk.Frame(output1_frame, bg=self.colors['bg'])
         google_header.pack(fill=tk.X)
         
         tk.Label(
             google_header,
-            text="翻译结果 1 (Google - 免费):",
+            text=self.t("translation1"),
             font=("Microsoft YaHei", 11, "bold"),
             bg=self.colors['bg'],
             fg=self.colors['google_blue']
@@ -298,22 +353,12 @@ class WhatsAppTranslator:
         
         self.google_status = tk.Label(
             google_header,
-            text="✓ 可用",
+            text=self.t("available"),
             font=("Microsoft YaHei", 9),
             bg=self.colors['bg'],
             fg=self.colors['whatsapp_green']
         )
         self.google_status.pack(side=tk.RIGHT)
-        output1_frame = tk.Frame(self.root, bg=self.colors['bg'])
-        output1_frame.pack(fill=tk.X, padx=20, pady=5)
-        
-        tk.Label(
-            output1_frame,
-            text="翻译结果 1 (Google):",
-            font=("Microsoft YaHei", 11, "bold"),
-            bg=self.colors['bg'],
-            fg=self.colors['google_blue']
-        ).pack(anchor=tk.W)
         
         self.google_output = tk.Text(
             output1_frame,
@@ -328,10 +373,9 @@ class WhatsAppTranslator:
         )
         self.google_output.pack(fill=tk.X, pady=(5, 5))
         
-        # 复制按钮
         copy_google_btn = tk.Button(
             output1_frame,
-            text="复制",
+            text=self.t("copy"),
             font=("Microsoft YaHei", 9),
             bg=self.colors['input_bg'],
             fg=self.colors['text_secondary'],
@@ -339,61 +383,39 @@ class WhatsAppTranslator:
             padx=12,
             pady=3,
             cursor="hand2",
-            command=lambda: self.copy_to_clipboard(self.google_output, "翻译1")
+            command=lambda: self.copy_to_clipboard(self.google_output, "Translation 1")
         )
         copy_google_btn.pack(anchor=tk.E)
         
-        # 输出区域 - 翻译2 (百度/DeepL)
+        # Output 2
         output2_frame = tk.Frame(self.root, bg=self.colors['bg'])
         output2_frame.pack(fill=tk.X, padx=20, pady=5)
         
-        # 翻译2标题 + 状态
         translator2_header = tk.Frame(output2_frame, bg=self.colors['bg'])
         translator2_header.pack(fill=tk.X)
         
-        # 根据配置显示不同标题
-        if self.config.get("baidu_appid") and self.config.get("baidu_secret"):
-            translator2_text = "翻译结果 2 (百度翻译):"
-            translator2_color = '#2932E1'
-        elif self.config.get("deepl_api_key"):
-            translator2_text = "翻译结果 2 (DeepL):"
-            translator2_color = self.colors['deepl_red']
-        else:
-            translator2_text = "翻译结果 2 (需配置API):"
-            translator2_color = self.colors['text_secondary']
-        
-        tk.Label(
+        self.translator2_label = tk.Label(
             translator2_header,
-            text=translator2_text,
+            text=self.t("translation2"),
             font=("Microsoft YaHei", 11, "bold"),
             bg=self.colors['bg'],
-            fg=translator2_color
-        ).pack(side=tk.LEFT)
+            fg=self.colors['deepl_red']
+        )
+        self.translator2_label.pack(side=tk.LEFT)
         
         self.translator2_status = tk.Label(
             translator2_header,
-            text="未配置",
+            text=self.t("not_configured"),
             font=("Microsoft YaHei", 9),
             bg=self.colors['bg'],
             fg=self.colors['text_secondary']
         )
         self.translator2_status.pack(side=tk.RIGHT)
         
-        # 更新状态显示
         if self.config.get("baidu_appid") and self.config.get("baidu_secret"):
-            self.translator2_status.config(text="✓ 百度已配置", fg=self.colors['whatsapp_green'])
+            self.translator2_status.config(text=self.t("configured"), fg=self.colors['whatsapp_green'])
         elif self.config.get("deepl_api_key"):
-            self.translator2_status.config(text="✓ DeepL已配置", fg=self.colors['whatsapp_green'])
-        output2_frame = tk.Frame(self.root, bg=self.colors['bg'])
-        output2_frame.pack(fill=tk.X, padx=20, pady=5)
-        
-        tk.Label(
-            output2_frame,
-            text="翻译结果 2 (备用):"
-            font=("Microsoft YaHei", 11, "bold"),
-            bg=self.colors['bg'],
-            fg=self.colors['deepl_red']
-        ).pack(anchor=tk.W)
+            self.translator2_status.config(text=self.t("configured"), fg=self.colors['whatsapp_green'])
         
         self.deepl_output = tk.Text(
             output2_frame,
@@ -408,10 +430,9 @@ class WhatsAppTranslator:
         )
         self.deepl_output.pack(fill=tk.X, pady=(5, 5))
         
-        # 复制按钮
         copy_deepl_btn = tk.Button(
             output2_frame,
-            text="复制",
+            text=self.t("copy"),
             font=("Microsoft YaHei", 9),
             bg=self.colors['input_bg'],
             fg=self.colors['text_secondary'],
@@ -419,21 +440,20 @@ class WhatsAppTranslator:
             padx=12,
             pady=3,
             cursor="hand2",
-            command=lambda: self.copy_to_clipboard(self.deepl_output, "DeepL翻译")
+            command=lambda: self.copy_to_clipboard(self.deepl_output, "Translation 2")
         )
         copy_deepl_btn.pack(anchor=tk.E)
         
-        # 分隔线
+        # AI Reply
         separator2 = ttk.Separator(self.root, orient='horizontal')
         separator2.pack(fill=tk.X, padx=20, pady=10)
         
-        # 优化回复
         reply_frame = tk.Frame(self.root, bg=self.colors['bg'])
         reply_frame.pack(fill=tk.BOTH, expand=True, padx=20, pady=5)
         
         tk.Label(
             reply_frame,
-            text="智能优化回复:",
+            text=self.t("ai_reply"),
             font=("Microsoft YaHei", 11, "bold"),
             bg=self.colors['bg'],
             fg=self.colors['whatsapp_green']
@@ -452,10 +472,9 @@ class WhatsAppTranslator:
         )
         self.reply_text.pack(fill=tk.BOTH, expand=True, pady=(5, 5))
         
-        # 复制回复按钮
         copy_reply_btn = tk.Button(
             reply_frame,
-            text="复制回复",
+            text=self.t("copy_reply"),
             font=("Microsoft YaHei", 9),
             bg=self.colors['input_bg'],
             fg=self.colors['text_secondary'],
@@ -463,17 +482,17 @@ class WhatsAppTranslator:
             padx=12,
             pady=3,
             cursor="hand2",
-            command=lambda: self.copy_to_clipboard(self.reply_text, "回复")
+            command=lambda: self.copy_to_clipboard(self.reply_text, "Reply")
         )
         copy_reply_btn.pack(anchor=tk.E)
         
-        # 状态栏
+        # Status
         status_frame = tk.Frame(self.root, bg=self.colors['bg'])
         status_frame.pack(fill=tk.X, side=tk.BOTTOM, padx=20, pady=10)
         
         self.status_label = tk.Label(
             status_frame,
-            text="就绪 - 选择翻译引擎后点击翻译",
+            text=self.t("ready"),
             font=("Microsoft YaHei", 9),
             bg=self.colors['bg'],
             fg=self.colors['text_secondary'],
@@ -481,7 +500,6 @@ class WhatsAppTranslator:
         )
         self.status_label.pack(side=tk.LEFT)
         
-        # 版本信息
         version_label = tk.Label(
             status_frame,
             text=f"v{VERSION}",
@@ -491,89 +509,39 @@ class WhatsAppTranslator:
         )
         version_label.pack(side=tk.RIGHT)
         
-        # 检查更新
         self.check_update()
-        self.status_label = tk.Label(
-            self.root,
-            text="就绪 - 选择翻译引擎后点击翻译",
-            font=("Microsoft YaHei", 9),
-            bg=self.colors['bg'],
-            fg=self.colors['text_secondary'],
-            anchor=tk.W,
-            padx=20,
-            pady=10
-        )
-        self.status_label.pack(fill=tk.X, side=tk.BOTTOM)
-    
-    def check_update(self):
-        """检查更新"""
-        try:
-            import threading
-            
-            def check():
-                try:
-                    # 从GitHub获取最新版本
-                    url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
-                    req = urllib.request.Request(url)
-                    req.add_header('User-Agent', 'WhatsApp-Translator')
-                    
-                    with urllib.request.urlopen(req, timeout=10) as response:
-                        data = json_lib.loads(response.read().decode('utf-8'))
-                        latest_version = data.get('tag_name', '').replace('v', '')
-                        
-                        if latest_version and latest_version != VERSION:
-                            self.root.after(0, lambda: self.status_label.config(
-                                text=f"有可用更新: v{latest_version} (当前: v{VERSION})",
-                                fg='#FFA500'
-                            ))
-                except:
-                    pass  # 静默失败，不影响正常使用
-            
-            thread = threading.Thread(target=check, daemon=True)
-            thread.start()
-        except:
-            pass
     
     def on_lang_change(self, event=None):
-        self.status_label.pack(fill=tk.X, side=tk.BOTTOM)
-    
-    def on_lang_change(self, event=None):
-        """语言改变时保存配置"""
         self.config["target_lang"] = self.lang_var.get()
         self.save_config()
     
     def on_translator_change(self, event=None):
-        """翻译引擎改变时保存配置"""
         self.config["translator"] = self.translator_var.get()
         self.save_config()
-        self.status_label.config(text=f"已切换到: {self.translator_var.get()}")
+        self.status_label.config(text=f"Switched to: {self.translator_var.get()}")
     
     def read_from_clipboard(self):
-        """从剪贴板读取内容"""
         try:
             clipboard_text = self.root.clipboard_get()
             if clipboard_text and len(clipboard_text) > 0:
                 self.input_text.delete("1.0", tk.END)
                 self.input_text.insert("1.0", clipboard_text)
-                self.status_label.config(text="已从剪贴板读取内容")
+                self.status_label.config(text="Read from clipboard")
             else:
-                self.status_label.config(text="剪贴板为空，请先复制内容")
+                self.status_label.config(text="Clipboard empty")
         except:
-            self.status_label.config(text="请复制内容后粘贴到输入框")
+            self.status_label.config(text="Paste content into input")
     
     def translate_all(self):
-        """翻译所有引擎"""
         text = self.input_text.get("1.0", tk.END).strip()
         
         if not text:
-            messagebox.showwarning("提示", "请输入要翻译的内容")
+            messagebox.showwarning("Warning", "Please enter text to translate")
             return
         
-        # 翻译1 - Google (免费)
-        self.status_label.config(text="正在翻译...")
+        self.status_label.config(text=self.t("translating"))
         self.translate_google(text)
         
-        # 翻译2 - 检查是否配置了百度或DeepL
         has_baidu = bool(self.config.get("baidu_appid") and self.config.get("baidu_secret"))
         has_deepl = bool(self.config.get("deepl_api_key"))
         
@@ -581,39 +549,16 @@ class WhatsAppTranslator:
             self.translate_deepl(text)
         else:
             self.deepl_output.delete("1.0", tk.END)
-            self.deepl_output.insert("1.0", "请在设置中配置百度翻译API或DeepL API\n申请地址: 设置 -> 百度/DeepL API")
+            self.deepl_output.insert("1.0", self.t("need_api"))
         
-        # 智能回复
         if self.config.get("api_key"):
             google_result = self.google_output.get("1.0", tk.END).strip()
             self.generate_reply(text, google_result)
         else:
             self.reply_text.delete("1.0", tk.END)
-            self.reply_text.insert("1.0", "请在设置中配置OpenAI API Key以启用智能回复\n获取: https://platform.openai.com/api-keys")
-        """翻译所有引擎"""
-        text = self.input_text.get("1.0", tk.END).strip()
-        
-        if not text:
-            messagebox.showwarning("提示", "请输入要翻译的内容")
-            return
-        
-        # 翻译1 - Google
-        self.status_label.config(text="正在翻译...")
-        self.translate_google(text)
-        
-        # 翻译2 - DeepL
-        self.translate_deepl(text)
-        
-        # 智能回复
-        if self.config.get("api_key"):
-            google_result = self.google_output.get("1.0", tk.END).strip()
-            self.generate_reply(text, google_result)
-        else:
-            self.reply_text.delete("1.0", tk.END)
-            self.reply_text.insert("1.0", "配置OpenAI API Key以启用智能回复功能\n获取: https://platform.openai.com/api-keys")
+            self.reply_text.insert("1.0", self.t("need_api"))
     
     def translate_google(self, text):
-        """Google翻译 (使用MyMemory免费API)"""
         try:
             target_lang = LANGUAGES.get(self.lang_var.get(), "en")
             
@@ -633,98 +578,22 @@ class WhatsAppTranslator:
             if data.get('responseStatus') == 200:
                 result = data.get('responseData', {}).get('translatedText', '')
             else:
-                result = "翻译失败"
+                result = "Translation failed"
             
             self.google_output.delete("1.0", tk.END)
             self.google_output.insert("1.0", result)
-            self.status_label.config(text="翻译完成")
+            self.status_label.config(text=self.t("complete"))
             
         except Exception as e:
             self.google_output.delete("1.0", tk.END)
-            self.google_output.insert("1.0", f"Google翻译失败: {str(e)}")
+            self.google_output.insert("1.0", f"Google {self.t('translation1')}: {str(e)}")
     
     def translate_deepl(self, text):
-        """备用翻译 - 使用Google官方API"""
-        try:
-            target_lang = LANGUAGES.get(self.lang_var.get(), "en")
-            
-            # 方法1: Google官方翻译
-            try:
-                url = "https://translate.googleapis.com/translate_a/single"
-                params = urllib.parse.urlencode({
-                    'client': 'gtx',
-                    'sl': 'zh-CN',
-                    'tl': target_lang,
-                    'dt': 't',
-                    'q': text
-                })
-                full_url = f"{url}?{params}"
-                req = urllib.request.Request(full_url)
-                req.add_header('User-Agent', 'Mozilla/5.0')
-                
-                with urllib.request.urlopen(req, timeout=20) as response:
-                    data = json_lib.loads(response.read().decode('utf-8'))
-                
-                result = ''.join([item[0] for item in data[0] if item[0]])
-                
-                self.deepl_output.delete("1.0", tk.END)
-                self.deepl_output.insert("1.0", result)
-                return
-            except:
-                pass
-            
-            # 方法2: 腾讯翻译API (免费配额)
-            try:
-                import hashlib
-                import time
-                
-                secret_id = ''  # 可以配置
-                secret_key = ''
-                
-                # 使用免费的彩云翻译
-                url = "https://api.interpreter.caiyunai.com/v1/translator"
-                
-                headers = {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer demo'
-                }
-                
-                data = json_lib.dumps({
-                    'source': ['zh'],
-                    'target': target_lang,
-                    'q': [text]
-                }).encode('utf-8')
-                
-                req = urllib.request.Request(url, data=data, headers=headers)
-                
-                with urllib.request.urlopen(req, timeout=20) as response:
-                    result_data = json_lib.loads(response.read().decode('utf-8'))
-                    result = result_data.get('target', [''])[0]
-                
-                self.deepl_output.delete("1.0", tk.END)
-                self.deepl_output.insert("1.0", result)
-                return
-            except:
-                pass
-            
-            # 方法3: 返回网络错误提示
-            self.deepl_output.delete("1.0", tk.END)
-            self.deepl_output.insert("1.0", "网络连接超时，请检查网络后重试")
-            
-        except Exception as e:
-            self.deepl_output.delete("1.0", tk.END)
-            self.deepl_output.insert("1.0", f"翻译失败: {str(e)}")
-        """DeepL翻译"""
         try:
             target_lang = LANGUAGES.get(self.lang_var.get(), "en")
             api_key = self.config.get("deepl_api_key", "")
             
-            # 尝试使用DeepL免费API
-            url = "https://api-free.deepl.com/v2/translate"
-            
-            # 如果没有API Key，使用备用方法
             if not api_key:
-                # 使用Google官方翻译API作为备用
                 url = "https://translate.googleapis.com/translate_a/single"
                 params = urllib.parse.urlencode({
                     'client': 'gtx',
@@ -737,12 +606,12 @@ class WhatsAppTranslator:
                 req = urllib.request.Request(full_url)
                 req.add_header('User-Agent', 'Mozilla/5.0')
                 
-                with urllib.request.urlopen(req, timeout=15) as response:
+                with urllib.request.urlopen(req, timeout=20) as response:
                     data = json_lib.loads(response.read().decode('utf-8'))
                 
                 result = ''.join([item[0] for item in data[0] if item[0]])
             else:
-                # 使用DeepL API
+                url = "https://api-free.deepl.com/v2/translate"
                 data = urllib.parse.urlencode({
                     'auth_key': api_key,
                     'text': text,
@@ -759,28 +628,24 @@ class WhatsAppTranslator:
                 if 'translations' in result_data:
                     result = result_data['translations'][0]['text']
                 else:
-                    result = "翻译失败"
+                    result = "Translation failed"
             
             self.deepl_output.delete("1.0", tk.END)
             self.deepl_output.insert("1.0", result)
             
         except Exception as e:
             self.deepl_output.delete("1.0", tk.END)
-            self.deepl_output.insert("1.0", f"DeepL翻译失败: {str(e)}")
+            self.deepl_output.insert("1.0", f"Translation failed: {str(e)}")
     
     def generate_reply(self, original_text, translated_text):
-        """生成优化回复"""
         try:
-            self.status_label.config(text="正在生成优化回复...")
+            self.status_label.config(text="Generating AI reply...")
             self.root.update()
             
             context = self.context_entry.get().strip()
-            
-            # 设置OpenAI API Key
             openai.api_key = self.config.get("api_key")
             target_lang = LANGUAGES.get(self.lang_var.get(), "English")
             
-            # 构建prompt
             prompt = f"""You are a native {target_lang} speaker helping with WhatsApp messaging. 
 Based on the following message, provide a more natural and polished response in {target_lang}.
 
@@ -791,7 +656,6 @@ Context: {context if context else 'No additional context'}
 Please provide a natural response (1-2 sentences) in {target_lang}:
 Response:"""
             
-            # 调用API
             response = openai.chat.completions.create(
                 model=self.config.get("model", "gpt-3.5-turbo"),
                 messages=[{"role": "user", "content": prompt}],
@@ -804,45 +668,92 @@ Response:"""
             self.reply_text.delete("1.0", tk.END)
             self.reply_text.insert("1.0", reply)
             
-            self.status_label.config(text="全部完成!")
+            self.status_label.config(text="Complete!")
             
         except Exception as e:
             self.reply_text.delete("1.0", tk.END)
-            self.reply_text.insert("1.0", f"生成回复失败: {str(e)}")
+            self.reply_text.insert("1.0", f"AI reply failed: {str(e)}")
     
     def copy_to_clipboard(self, text_widget, label):
-        """复制到剪贴板"""
         text = text_widget.get("1.0", tk.END).strip()
         if text:
             self.root.clipboard_clear()
             self.root.clipboard_append(text)
-            self.status_label.config(text=f"{label}已复制到剪贴板")
+            self.status_label.config(text=f"{label} copied")
     
     def clear_all(self):
-        """清空所有内容"""
         self.input_text.delete("1.0", tk.END)
         self.context_entry.delete(0, tk.END)
         self.google_output.delete("1.0", tk.END)
         self.deepl_output.delete("1.0", tk.END)
         self.reply_text.delete("1.0", tk.END)
-        self.status_label.config(text="已清空")
+        self.status_label.config(text="Cleared")
+    
+    def check_update(self):
+        try:
+            import threading
+            
+            def check():
+                try:
+                    url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+                    req = urllib.request.Request(url)
+                    req.add_header('User-Agent', 'WhatsApp-Translator')
+                    
+                    with urllib.request.urlopen(req, timeout=10) as response:
+                        data = json_lib.loads(response.read().decode('utf-8'))
+                        latest_version = data.get('tag_name', '').replace('v', '')
+                        
+                        if latest_version and latest_version != VERSION:
+                            self.root.after(0, lambda: self.status_label.config(
+                                text=f"{self.t('check_update')}: v{latest_version}",
+                                fg='#FFA500'
+                            ))
+                except:
+                    pass
+            
+            thread = threading.Thread(target=check, daemon=True)
+            thread.start()
+        except:
+            pass
     
     def open_settings(self):
-        """打开设置窗口"""
         settings_win = tk.Toplevel(self.root)
-        settings_win.title("设置")
-        settings_win.geometry("480x480")
-        settings_win.resizable(False, False)
+        settings_win.title(self.t("settings"))
+        settings_win.geometry("500x480")
+        settings_win.minsize(400, 400)
         settings_win.configure(bg=self.colors['bg'])
         
-        # OpenAI API Key
+        # Language selection
+        lang_frame = tk.Frame(settings_win, bg=self.colors['bg'])
+        lang_frame.pack(fill=tk.X, padx=20, pady=(15, 10))
+        
+        tk.Label(
+            lang_frame,
+            text=self.t("language"),
+            font=("Microsoft YaHei", 11),
+            bg=self.colors['bg'],
+            fg=self.colors['text']
+        ).pack(side=tk.LEFT)
+        
+        self.ui_lang_var = tk.StringVar(value=self.ui_lang)
+        ui_lang_combo = ttk.Combobox(
+            lang_frame,
+            textvariable=self.ui_lang_var,
+            values=["zh", "en"],
+            state="readonly",
+            width=10
+        )
+        ui_lang_combo.pack(side=tk.LEFT, padx=10)
+        ui_lang_combo.bind("<<ComboboxSelected>>", lambda e: self.change_ui_language(settings_win))
+        
+        # OpenAI
         tk.Label(
             settings_win,
-            text="OpenAI API Key (智能回复):",
+            text=self.t("openai_key"),
             font=("Microsoft YaHei", 10),
             bg=self.colors['bg'],
             fg=self.colors['text']
-        ).pack(anchor=tk.W, padx=20, pady=(15, 3))
+        ).pack(anchor=tk.W, padx=20, pady=(10, 3))
         
         api_key_entry = tk.Entry(
             settings_win,
@@ -857,10 +768,10 @@ Response:"""
         api_key_entry.pack(fill=tk.X, padx=20, pady=(0, 5))
         api_key_entry.insert(0, self.config.get("api_key", ""))
         
-        # DeepL API Key
+        # DeepL
         tk.Label(
             settings_win,
-            text="DeepL API Key (可选，更精准):",
+            text=self.t("deepl_key"),
             font=("Microsoft YaHei", 10),
             bg=self.colors['bg'],
             fg=self.colors['text']
@@ -879,17 +790,20 @@ Response:"""
         deepl_entry.pack(fill=tk.X, padx=20, pady=(0, 10))
         deepl_entry.insert(0, self.config.get("deepl_api_key", ""))
         
-        # 百度翻译 API
+        # Baidu
         tk.Label(
             settings_win,
-            text="百度翻译 API (可选):",
+            text=self.t("baidu_key"),
             font=("Microsoft YaHei", 10),
             bg=self.colors['bg'],
             fg=self.colors['text']
         ).pack(anchor=tk.W, padx=20, pady=(10, 3))
         
+        baidu_frame = tk.Frame(settings_win, bg=self.colors['bg'])
+        baidu_frame.pack(fill=tk.X, padx=20)
+        
         baidu_appid_entry = tk.Entry(
-            settings_win,
+            baidu_frame,
             font=("Arial", 10),
             bg=self.colors['input_bg'],
             fg=self.colors['text'],
@@ -897,11 +811,11 @@ Response:"""
             highlightthickness=1,
             highlightcolor='#2932E1'
         )
-        baidu_appid_entry.pack(fill=tk.X, padx=20, pady=(0, 2))
+        baidu_appid_entry.pack(fill=tk.X, pady=(0, 2))
         baidu_appid_entry.insert(0, self.config.get("baidu_appid", ""))
         
         baidu_secret_entry = tk.Entry(
-            settings_win,
+            baidu_frame,
             font=("Arial", 10),
             bg=self.colors['input_bg'],
             fg=self.colors['text'],
@@ -910,47 +824,34 @@ Response:"""
             highlightcolor='#2932E1',
             show="*"
         )
-        baidu_secret_entry.pack(fill=tk.X, padx=20, pady=(2, 10))
+        baidu_secret_entry.pack(fill=tk.X, pady=(2, 10))
         baidu_secret_entry.insert(0, self.config.get("baidu_secret", ""))
         
-        # 说明
-        
-        # 说明
+        # Info
         info_text = tk.Label(
             settings_win,
-            text="• 不配置API Key: 使用免费翻译\n"
-                 "• 配置OpenAI: 启用智能回复功能\n"
-                 "• 配置DeepL: 使用更精准翻译\n"
-                 "• 配置百度: 显示百度翻译结果\n\n"
-                 "免费API申请:\n"
-                 "• OpenAI: platform.openai.com/api-keys\n"
-                 "• DeepL: deepl.com/pro-api\n"
-                 "• 百度: fanyi-api.baidu.com",
-                 "• 配置OpenAI: 启用智能回复功能\n"
-                 "• 配置DeepL: 使用更精准的翻译\n\n"
-                 "免费API申请:\n"
-                 "• OpenAI: https://platform.openai.com/api-keys\n"
-                 "• DeepL: https://www.deepl.com/pro-api",
+            text=self.t("no_api") + "\n\n" + self.t("get_api") + "\n- OpenAI: platform.openai.com\n- DeepL: deepl.com\n- Baidu: fanyi-api.baidu.com",
             font=("Microsoft YaHei", 8),
             bg=self.colors['bg'],
             fg=self.colors['text_secondary'],
-            justify=tk.LEFT
+            justify=tk.LEFT,
+            anchor=tk.W
         )
         info_text.pack(anchor=tk.W, padx=20, pady=5)
         
-        # 保存按钮
         def save_settings():
             self.config["api_key"] = api_key_entry.get().strip()
-        self.config["deepl_api_key"] = deepl_entry.get().strip()
+            self.config["deepl_api_key"] = deepl_entry.get().strip()
             self.config["baidu_appid"] = baidu_appid_entry.get().strip()
             self.config["baidu_secret"] = baidu_secret_entry.get().strip()
+            self.config["ui_language"] = self.ui_lang_var.get()
             self.save_config()
             settings_win.destroy()
-            messagebox.showinfo("设置", "设置已保存！")
+            messagebox.showinfo(self.t("settings"), self.t("saved"))
         
         save_btn = tk.Button(
             settings_win,
-            text="保存设置",
+            text=self.t("save"),
             font=("Microsoft YaHei", 11, "bold"),
             bg=self.colors['whatsapp_green'],
             fg=self.colors['text'],
@@ -961,6 +862,12 @@ Response:"""
             command=save_settings
         )
         save_btn.pack(pady=15)
+    
+    def change_ui_language(self, settings_win):
+        self.ui_lang = self.ui_lang_var.get()
+        self.config["ui_language"] = self.ui_lang
+        self.save_config()
+        messagebox.showinfo(self.t("settings"), "Language changed! Please restart the app.")
 
 
 def main():
