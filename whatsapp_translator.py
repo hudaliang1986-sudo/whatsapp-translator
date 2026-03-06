@@ -9,7 +9,7 @@ GitHub: https://github.com/你的用户名/whatsapp-translator
 
 # 版本信息
 VERSION = "1.0.0"
-GITHUB_REPO = "你的用户名/whatsapp-translator"  # 改为你的GitHub用户名
+GITHUB_REPO = "hudaliang1986-sudo/whatsapp-translator"  # GitHub仓库
 
 import tkinter as tk
 """
